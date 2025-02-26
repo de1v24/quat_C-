@@ -1,6 +1,8 @@
-#include "example.h"
+#include "quat.h"
 
 #include <gtest/gtest.h>
+
+static_assert(false, "Implement tests");
 
 int main(int argc, char **argv)
 {
