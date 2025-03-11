@@ -15,12 +15,12 @@ void Quat::update_data()
 // конструкторы
 Quat::Quat() : a(0), b(0), c(0), d(0)
 {
-	update_data();	  // Обновляем массив после инициализации
+	update_data();
 }
 
 Quat::Quat(float a, float b, float c, float d) : a(a), b(b), c(c), d(d)
 {
-	update_data();	  // Обновляем массив после инициализации
+	update_data();
 }
 
 Quat::Quat(float T, bool is_radian, vector3_t axis)
