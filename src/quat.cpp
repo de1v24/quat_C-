@@ -4,10 +4,24 @@
 
 #define PI 3.1415926f
 
-// конструкторы
-Quat::Quat() : a(0), b(0), c(0), d(0) {}
+void Quat::update_data()
+{
+	current_data[0] = b;
+	current_data[1] = c;
+	current_data[2] = d;
+	current_data[3] = a;
+}
 
-Quat::Quat(float a, float b, float c, float d) : a(a), b(b), c(c), d(d) {}
+// конструкторы
+Quat::Quat() : a(0), b(0), c(0), d(0)
+{
+	update_data();	  // Обновляем массив после инициализации
+}
+
+Quat::Quat(float a, float b, float c, float d) : a(a), b(b), c(c), d(d)
+{
+	update_data();	  // Обновляем массив после инициализации
+}
 
 Quat::Quat(float T, bool is_radian, vector3_t axis)
 {
@@ -16,11 +30,12 @@ Quat::Quat(float T, bool is_radian, vector3_t axis)
 		T = T * PI / 180.0f;
 	}
 	float half_T = T / 2.0f;
-	float sin_half_T = std::sin(half_T);
-	a = std::cos(half_T);
+	float sin_half_T = sin(half_T);
+	a = cos(half_T);
 	b = axis.x * sin_half_T;
 	c = axis.y * sin_half_T;
 	d = axis.z * sin_half_T;
+	update_data();
 }
 
 // операторы
@@ -35,6 +50,7 @@ Quat& Quat::operator+=(const Quat& other)
 	b += other.b;
 	c += other.c;
 	d += other.d;
+	update_data();
 	return *this;
 }
 
@@ -49,6 +65,7 @@ Quat& Quat::operator-=(const Quat& other)
 	b -= other.b;
 	c -= other.c;
 	d -= other.d;
+	update_data();
 	return *this;
 }
 
@@ -64,6 +81,7 @@ Quat Quat::operator*(const Quat& other) const
 Quat& Quat::operator*=(const Quat& other)
 {
 	*this = *this * other;
+	update_data();
 	return *this;
 }
 Quat Quat::operator*(float scalar) const
@@ -77,6 +95,7 @@ Quat& Quat::operator*=(float scalar)
 	b *= scalar;
 	c *= scalar;
 	d *= scalar;
+	update_data();
 	return *this;
 }
 Quat Quat::operator*(const vector3_t& vec) const
@@ -112,7 +131,8 @@ Quat::operator float() const
 // методы
 float* Quat::data()
 {
-	return &a;
+	update_data();
+	return current_data;
 }
 
 void Quat::rotation_matrix(float matrix[4][4]) const

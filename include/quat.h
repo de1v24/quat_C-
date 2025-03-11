@@ -10,6 +10,8 @@ class Quat
 {
   private:
 	float a, b, c, d;
+	float current_data[4];
+	void update_data();
 
   public:
 	// констукторы
