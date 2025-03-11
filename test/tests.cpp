@@ -1,4 +1,4 @@
-#include "Quat.h"
+#include "quat.h"
 
 #include <gtest/gtest.h>
 
