@@ -24,6 +24,9 @@ class Quat
 	Quat& operator-=(const Quat& other);
 	Quat operator*(const Quat& other) const;
 	Quat& operator*=(const Quat& other);
+	Quat operator*(float scalar) const;
+	Quat& operator*=(float scalar);
+	Quat operator*(const vector3_t& vec) const;
 	Quat operator~() const;
 	bool operator==(const Quat& other) const;
 	bool operator!=(const Quat& other) const;

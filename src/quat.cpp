@@ -1,5 +1,7 @@
 #include "quat.h"
 
+#include <cmath>
+
 #define PI 3.1415926f
 
 // конструкторы
@@ -14,8 +16,8 @@ Quat::Quat(float T, bool is_radian, vector3_t axis)
 		T = T * PI / 180.0f;
 	}
 	float half_T = T / 2.0f;
-	float sin_half_T = sin(half_T);
-	a = cos(half_T);
+	float sin_half_T = std::sin(half_T);
+	a = std::cos(half_T);
 	b = axis.x * sin_half_T;
 	c = axis.y * sin_half_T;
 	d = axis.z * sin_half_T;
@@ -64,6 +66,27 @@ Quat& Quat::operator*=(const Quat& other)
 	*this = *this * other;
 	return *this;
 }
+Quat Quat::operator*(float scalar) const
+{
+	return Quat(a * scalar, b * scalar, c * scalar, d * scalar);
+}
+
+Quat& Quat::operator*=(float scalar)
+{
+	a *= scalar;
+	b *= scalar;
+	c *= scalar;
+	d *= scalar;
+	return *this;
+}
+Quat Quat::operator*(const vector3_t& vec) const
+{
+	return Quat(
+		-b * vec.x - c * vec.y - d * vec.z,
+		a * vec.x + c * vec.z - d * vec.y,
+		a * vec.y - b * vec.z + d * vec.x,
+		a * vec.z + b * vec.y - c * vec.x);
+}
 
 Quat Quat::operator~() const
 {
@@ -82,7 +105,7 @@ bool Quat::operator!=(const Quat& other) const
 
 Quat::operator float() const
 {
-	float norm = sqrt(a * a + b * b + c * c + d * d);
+	float norm = std::sqrt(a * a + b * b + c * c + d * d);
 	return norm;
 }
 

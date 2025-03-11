@@ -2,6 +2,8 @@
 
 #include <gtest/gtest.h>
 
+#include <cmath>
+
 #define PI 3.1415926f
 
 // Тесты для конструкторов
@@ -27,8 +29,8 @@ TEST(TestConstructor, RotationConstructor)
 {
 	vector3_t axis = { 1.0f, 0.0f, 0.0f };
 	Quat q(90.0f, false, axis);
-	EXPECT_NEAR(q.data()[0], cos(PI / 4), 1e-6);
-	EXPECT_NEAR(q.data()[1], sin(PI / 4), 1e-6);
+	EXPECT_NEAR(q.data()[0], std::cos(PI / 4), 1e-6);
+	EXPECT_NEAR(q.data()[1], std::sin(PI / 4), 1e-6);
 	EXPECT_NEAR(q.data()[2], 0.0f, 1e-6);
 	EXPECT_NEAR(q.data()[3], 0.0f, 1e-6);
 }
@@ -67,6 +69,29 @@ TEST(TestOperator, OperatorMULTI)
 	EXPECT_FLOAT_EQ(result.data()[3], 12.0f);
 }
 
+TEST(TestOperator, ScalarMULTI)
+{
+	Quat q(1.0f, 2.0f, 3.0f, 4.0f);
+	Quat result = q * 2.0f;
+
+	EXPECT_FLOAT_EQ(result.data()[0], 2.0f);
+	EXPECT_FLOAT_EQ(result.data()[1], 4.0f);
+	EXPECT_FLOAT_EQ(result.data()[2], 6.0f);
+	EXPECT_FLOAT_EQ(result.data()[3], 8.0f);
+}
+
+TEST(TestOperator, VectorMULTI)
+{
+	Quat q(1.0f, 2.0f, 3.0f, 4.0f);
+	vector3_t vec = { 1.0f, 2.0f, 3.0f };
+	Quat result = q * vec;
+
+	EXPECT_FLOAT_EQ(result.data()[0], -20.0f);
+	EXPECT_FLOAT_EQ(result.data()[1], 2.0f);
+	EXPECT_FLOAT_EQ(result.data()[2], 0.0f);
+	EXPECT_FLOAT_EQ(result.data()[3], 4.0f);
+}
+
 TEST(TestOperator, OperatorConjugate)
 {
 	Quat q(1.0f, 2.0f, 3.0f, 4.0f);
@@ -95,7 +120,7 @@ TEST(TestOperator, OperatorFloatCast)
 {
 	Quat q(1.0f, 2.0f, 3.0f, 4.0f);
 	float norm = static_cast< float >(q);
-	EXPECT_FLOAT_EQ(norm, sqrt(1.0f + 4.0f + 9.0f + 16.0f));
+	EXPECT_FLOAT_EQ(norm, std::sqrt(1.0f + 4.0f + 9.0f + 16.0f));
 }
 
 // Тесты для методов
