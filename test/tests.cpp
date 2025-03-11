@@ -4,7 +4,7 @@
 
 #include <cmath>
 
-constexpr float PI = 3.1415926f;
+#define PI 3.1415926f
 
 // Тесты для конструкторов
 TEST(TestConstructor, DefaultConstructor)
