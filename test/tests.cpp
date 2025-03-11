@@ -1,8 +1,210 @@
-#include "quat.h"
+#include "Quat.h"
 
 #include <gtest/gtest.h>
 
-static_assert(false, "Implement tests");
+#define PI 3.1415926f
+
+// Тесты для конструкторов
+TEST(TestConstructor, DefaultConstructor)
+{
+	Quat q;
+	EXPECT_FLOAT_EQ(q.data()[0], 0.0f);
+	EXPECT_FLOAT_EQ(q.data()[1], 0.0f);
+	EXPECT_FLOAT_EQ(q.data()[2], 0.0f);
+	EXPECT_FLOAT_EQ(q.data()[3], 0.0f);
+}
+
+TEST(TestConstructor, ConstructorWithParameters)
+{
+	Quat q(1.0f, 2.0f, 3.0f, 4.0f);
+	EXPECT_FLOAT_EQ(q.data()[0], 1.0f);
+	EXPECT_FLOAT_EQ(q.data()[1], 2.0f);
+	EXPECT_FLOAT_EQ(q.data()[2], 3.0f);
+	EXPECT_FLOAT_EQ(q.data()[3], 4.0f);
+}
+
+TEST(TestConstructor, RotationConstructor)
+{
+	vector3_t axis = { 1.0f, 0.0f, 0.0f };
+	Quat q(90.0f, false, axis);
+	EXPECT_NEAR(q.data()[0], cos(PI / 4), 1e-6);
+	EXPECT_NEAR(q.data()[1], sin(PI / 4), 1e-6);
+	EXPECT_NEAR(q.data()[2], 0.0f, 1e-6);
+	EXPECT_NEAR(q.data()[3], 0.0f, 1e-6);
+}
+
+// Тесты для операторов
+TEST(TestOperator, OperatorADD)
+{
+	Quat q1(1.0f, 2.0f, 3.0f, 4.0f);
+	Quat q2(4.0f, 3.0f, 2.0f, 1.0f);
+	Quat result = q1 + q2;
+	EXPECT_FLOAT_EQ(result.data()[0], 5.0f);
+	EXPECT_FLOAT_EQ(result.data()[1], 5.0f);
+	EXPECT_FLOAT_EQ(result.data()[2], 5.0f);
+	EXPECT_FLOAT_EQ(result.data()[3], 5.0f);
+}
+
+TEST(TestOperator, OperatorSUB)
+{
+	Quat q1(1.0f, 2.0f, 3.0f, 4.0f);
+	Quat q2(4.0f, 3.0f, 2.0f, 1.0f);
+	Quat result = q1 - q2;
+	EXPECT_FLOAT_EQ(result.data()[0], -3.0f);
+	EXPECT_FLOAT_EQ(result.data()[1], -1.0f);
+	EXPECT_FLOAT_EQ(result.data()[2], 1.0f);
+	EXPECT_FLOAT_EQ(result.data()[3], 3.0f);
+}
+
+TEST(TestOperator, OperatorMULTI)
+{
+	Quat q1(1.0f, 2.0f, 3.0f, 4.0f);
+	Quat q2(4.0f, 3.0f, 2.0f, 1.0f);
+	Quat result = q1 * q2;
+	EXPECT_FLOAT_EQ(result.data()[0], -12.0f);
+	EXPECT_FLOAT_EQ(result.data()[1], 6.0f);
+	EXPECT_FLOAT_EQ(result.data()[2], 24.0f);
+	EXPECT_FLOAT_EQ(result.data()[3], 12.0f);
+}
+
+TEST(TestOperator, OperatorConjugate)
+{
+	Quat q(1.0f, 2.0f, 3.0f, 4.0f);
+	Quat result = ~q;
+	EXPECT_FLOAT_EQ(result.data()[0], 1.0f);
+	EXPECT_FLOAT_EQ(result.data()[1], -2.0f);
+	EXPECT_FLOAT_EQ(result.data()[2], -3.0f);
+	EXPECT_FLOAT_EQ(result.data()[3], -4.0f);
+}
+
+TEST(TestOperator, OperatorEquality)
+{
+	Quat q1(1.0f, 2.0f, 3.0f, 4.0f);
+	Quat q2(1.0f, 2.0f, 3.0f, 4.0f);
+	EXPECT_TRUE(q1 == q2);
+}
+
+TEST(TestOperator, OperatorInequality)
+{
+	Quat q1(1.0f, 2.0f, 3.0f, 4.0f);
+	Quat q2(4.0f, 3.0f, 2.0f, 1.0f);
+	EXPECT_TRUE(q1 != q2);
+}
+
+TEST(TestOperator, OperatorFloatCast)
+{
+	Quat q(1.0f, 2.0f, 3.0f, 4.0f);
+	float norm = static_cast< float >(q);
+	EXPECT_FLOAT_EQ(norm, sqrt(1.0f + 4.0f + 9.0f + 16.0f));
+}
+
+// Тесты для методов
+TEST(TestMethod, DataMethod)
+{
+	Quat q(1.0f, 2.0f, 3.0f, 4.0f);
+	float *data = q.data();
+	EXPECT_FLOAT_EQ(data[0], 1.0f);
+	EXPECT_FLOAT_EQ(data[1], 2.0f);
+	EXPECT_FLOAT_EQ(data[2], 3.0f);
+	EXPECT_FLOAT_EQ(data[3], 4.0f);
+}
+
+TEST(TestMethod, RotationMatrixMethod)
+{
+	Quat q(1.0f, 0.0f, 0.0f, 0.0f);
+	float matrix[4][4];
+	q.rotation_matrix(matrix);
+
+	EXPECT_FLOAT_EQ(matrix[0][0], 1.0f);
+	EXPECT_FLOAT_EQ(matrix[1][1], 1.0f);
+	EXPECT_FLOAT_EQ(matrix[2][2], 1.0f);
+	EXPECT_FLOAT_EQ(matrix[3][3], 1.0f);
+}
+
+TEST(TestMethod, RotationMatrixMethod90_DegreesZ)
+{
+	vector3_t axis = { 0.0f, 0.0f, 1.0f };
+	Quat q(90.0f, false, axis);
+
+	float matrix[4][4];
+	q.rotation_matrix(matrix);
+
+	EXPECT_NEAR(matrix[0][0], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[0][1], -1.0f, 1e-6);
+	EXPECT_NEAR(matrix[0][2], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[0][3], 0.0f, 1e-6);
+
+	EXPECT_NEAR(matrix[1][0], 1.0f, 1e-6);
+	EXPECT_NEAR(matrix[1][1], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[1][2], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[1][3], 0.0f, 1e-6);
+
+	EXPECT_NEAR(matrix[2][0], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[2][1], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[2][2], 1.0f, 1e-6);
+	EXPECT_NEAR(matrix[2][3], 0.0f, 1e-6);
+
+	EXPECT_NEAR(matrix[3][0], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[3][1], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[3][2], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[3][3], 1.0f, 1e-6);
+}
+
+TEST(TestMethod, RotationMatrixMethod_180DegreesX)
+{
+	vector3_t axis = { 1.0f, 0.0f, 0.0f };
+	Quat q(180.0f, false, axis);
+
+	float matrix[4][4];
+	q.rotation_matrix(matrix);
+
+	EXPECT_NEAR(matrix[0][0], 1.0f, 1e-6);
+	EXPECT_NEAR(matrix[0][1], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[0][2], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[0][3], 0.0f, 1e-6);
+
+	EXPECT_NEAR(matrix[1][0], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[1][1], -1.0f, 1e-6);
+	EXPECT_NEAR(matrix[1][2], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[1][3], 0.0f, 1e-6);
+
+	EXPECT_NEAR(matrix[2][0], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[2][1], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[2][2], -1.0f, 1e-6);
+	EXPECT_NEAR(matrix[2][3], 0.0f, 1e-6);
+
+	EXPECT_NEAR(matrix[3][0], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[3][1], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[3][2], 0.0f, 1e-6);
+	EXPECT_NEAR(matrix[3][3], 1.0f, 1e-6);
+}
+
+TEST(TestMethod, MatrixMethod)
+{
+	Quat q(1.0f, 2.0f, 3.0f, 4.0f);
+	float matrix[4][4];
+	q.matrix(matrix);
+
+	EXPECT_FLOAT_EQ(matrix[0][0], 1.0f);
+	EXPECT_FLOAT_EQ(matrix[0][1], -2.0f);
+	EXPECT_FLOAT_EQ(matrix[0][2], -3.0f);
+	EXPECT_FLOAT_EQ(matrix[0][3], -4.0f);
+
+	EXPECT_FLOAT_EQ(matrix[1][0], 2.0f);
+	EXPECT_FLOAT_EQ(matrix[1][1], 1.0f);
+	EXPECT_FLOAT_EQ(matrix[1][2], -4.0f);
+	EXPECT_FLOAT_EQ(matrix[1][3], 3.0f);
+
+	EXPECT_FLOAT_EQ(matrix[2][0], 3.0f);
+	EXPECT_FLOAT_EQ(matrix[2][1], 4.0f);
+	EXPECT_FLOAT_EQ(matrix[2][2], 1.0f);
+	EXPECT_FLOAT_EQ(matrix[2][3], -2.0f);
+
+	EXPECT_FLOAT_EQ(matrix[3][0], 4.0f);
+	EXPECT_FLOAT_EQ(matrix[3][1], -3.0f);
+	EXPECT_FLOAT_EQ(matrix[3][2], 2.0f);
+	EXPECT_FLOAT_EQ(matrix[3][3], 1.0f);
+}
 
 int main(int argc, char **argv)
 {
